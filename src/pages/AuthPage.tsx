@@ -1,6 +1,21 @@
 import { useState } from 'react'
+import type { AuthError } from 'firebase/auth'
 import { signIn, signUp } from '@/hooks/useAuth'
 import styles from './AuthPage.module.css'
+
+function getAuthErrorMessage(err: unknown): string {
+  // Gunakan .code dari FirebaseError bukan .message agar tidak rapuh
+  const code = (err as AuthError)?.code ?? ''
+  if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+    return 'Email atau kata sandi salah'
+  }
+  if (code === 'auth/email-already-in-use') return 'Email sudah terdaftar'
+  if (code === 'auth/weak-password')        return 'Kata sandi terlalu lemah (minimal 6 karakter)'
+  if (code === 'auth/invalid-email')        return 'Format email tidak valid'
+  if (code === 'auth/too-many-requests')    return 'Terlalu banyak percobaan. Coba lagi nanti.'
+  if (code === 'auth/network-request-failed') return 'Tidak ada koneksi internet'
+  return 'Terjadi kesalahan. Coba lagi.'
+}
 
 export default function AuthPage() {
   const [mode, setMode] = useState<'masuk' | 'daftar'>('masuk')
@@ -22,17 +37,8 @@ export default function AuthPage() {
         if (!name.trim()) { setError('Nama wajib diisi'); setLoading(false); return }
         await signUp(email, password, name.trim())
       }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Terjadi kesalahan'
-      if (msg.includes('user-not-found') || msg.includes('wrong-password') || msg.includes('invalid-credential')) {
-        setError('Email atau kata sandi salah')
-      } else if (msg.includes('email-already-in-use')) {
-        setError('Email sudah terdaftar')
-      } else if (msg.includes('weak-password')) {
-        setError('Kata sandi terlalu lemah (minimal 6 karakter)')
-      } else {
-        setError('Terjadi kesalahan. Coba lagi.')
-      }
+    } catch (err) {
+      setError(getAuthErrorMessage(err))
     } finally {
       setLoading(false)
     }
@@ -41,7 +47,9 @@ export default function AuthPage() {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        <div className={styles.logo}>💰</div>
+        <div className={styles.logoWrap}>
+          <div className={styles.logoCircle}>💰</div>
+        </div>
         <h1 className={styles.title}>Duitku</h1>
         <p className={styles.subtitle}>Catatan keuangan pribadi</p>
 
@@ -58,33 +66,45 @@ export default function AuthPage() {
 
         <form onSubmit={handleSubmit} className={styles.form}>
           {mode === 'daftar' && (
+            <div className={styles.fieldWrap}>
+              <label className={styles.fieldLabel}>Nama</label>
+              <input
+                className={styles.input}
+                type="text"
+                placeholder="Nama Anda"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                autoComplete="name"
+              />
+            </div>
+          )}
+
+          <div className={styles.fieldWrap}>
+            <label className={styles.fieldLabel}>Email</label>
             <input
               className={styles.input}
-              type="text"
-              placeholder="Nama"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              type="email"
+              placeholder="email@contoh.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
+              autoComplete="email"
             />
-          )}
-          <input
-            className={styles.input}
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-          />
-          <input
-            className={styles.input}
-            type="password"
-            placeholder="Kata sandi"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'}
-          />
+          </div>
+
+          <div className={styles.fieldWrap}>
+            <label className={styles.fieldLabel}>Kata sandi</label>
+            <input
+              className={styles.input}
+              type="password"
+              placeholder={mode === 'daftar' ? 'Minimal 6 karakter' : '••••••••'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'}
+            />
+          </div>
 
           {mode === 'masuk' && (
             <label className={styles.checkboxLabel}>
@@ -98,10 +118,16 @@ export default function AuthPage() {
             </label>
           )}
 
-          {error && <p className={styles.error}>{error}</p>}
+          {error && (
+            <div className={styles.errorBox}>
+              <span>⚠</span> {error}
+            </div>
+          )}
 
           <button type="submit" className={styles.btn} disabled={loading}>
-            {loading ? 'Mohon tunggu…' : mode === 'masuk' ? 'Masuk' : 'Buat Akun'}
+            {loading
+              ? <span className={styles.spinner} />
+              : mode === 'masuk' ? 'Masuk' : 'Buat Akun'}
           </button>
         </form>
       </div>

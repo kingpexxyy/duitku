@@ -3,12 +3,14 @@ import { useSyncStore } from '@/store/syncStore'
 
 export function useOnlineStatus() {
   const [isOnline, setIsOnline] = useState(navigator.onLine)
-  const { setStatus, status } = useSyncStore()
+  // Selector granular — hanya subscribe ke setStatus, bukan seluruh store
+  const setStatus = useSyncStore((s) => s.setStatus)
 
   useEffect(() => {
     const goOnline = () => {
       setIsOnline(true)
-      if (status === 'offline') setStatus('tersimpan')
+      // Baca status terkini langsung dari store tanpa menjadikannya dependency
+      if (useSyncStore.getState().status === 'offline') setStatus('tersimpan')
     }
     const goOffline = () => {
       setIsOnline(false)
@@ -20,7 +22,7 @@ export function useOnlineStatus() {
       window.removeEventListener('online', goOnline)
       window.removeEventListener('offline', goOffline)
     }
-  }, [setStatus, status])
+  }, [setStatus])
 
   return isOnline
 }

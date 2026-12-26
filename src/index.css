@@ -2,6 +2,57 @@
   box-sizing: border-box;
 }
 
+/* ─── Design Tokens ─────────────────────────────── */
+:root {
+  /* Brand */
+  --color-primary:        #16a06a;
+  --color-primary-dark:   #0f7a4f;
+  --color-primary-light:  #e6f9f1;
+  --color-primary-mid:    #1db97b;
+
+  /* Semantic */
+  --color-income:         #16a06a;
+  --color-income-bg:      #e6f9f1;
+  --color-expense:        #ef4444;
+  --color-expense-bg:     #fef2f2;
+
+  /* Neutral */
+  --color-bg:             #f4f6f8;
+  --color-surface:        #ffffff;
+  --color-border:         #e8ecf0;
+  --color-border-soft:    #f0f2f5;
+
+  /* Text */
+  --color-text:           #0f1923;
+  --color-text-secondary: #5a6474;
+  --color-text-muted:     #9ba5b2;
+
+  /* Elevation */
+  --shadow-xs:  0 1px 3px rgba(0,0,0,0.06);
+  --shadow-sm:  0 2px 8px rgba(0,0,0,0.08);
+  --shadow-md:  0 4px 16px rgba(0,0,0,0.10);
+  --shadow-card: 0 1px 4px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+
+  /* Radius */
+  --radius-sm:  8px;
+  --radius-md:  14px;
+  --radius-lg:  20px;
+  --radius-xl:  24px;
+  --radius-full: 999px;
+
+  /* Spacing */
+  --page-px:    16px;
+  --page-max:   600px;
+
+  /* Safe area */
+  --safe-top:    env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+
+  /* Transition */
+  --transition: 150ms cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ─── Reset & Base ───────────────────────────────── */
 html {
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
@@ -9,11 +60,13 @@ html {
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
-  background: #f9fafb;
-  color: #111827;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI',
+               system-ui, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overscroll-behavior: none;
 }
 
@@ -23,15 +76,27 @@ input, button, textarea, select {
 
 button {
   -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
 }
 
-/* Smooth scrolling */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
 * {
   -webkit-overflow-scrolling: touch;
 }
 
-/* iOS safe areas */
-:root {
-  --safe-top: env(safe-area-inset-top);
-  --safe-bottom: env(safe-area-inset-bottom);
+/* ─── Skeleton animation ─────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e8ecf0 25%, #f0f3f5 50%, #e8ecf0 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
 }

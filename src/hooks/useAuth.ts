@@ -17,13 +17,17 @@ export function useAuthInit() {
   const { setUser, setLoading } = useAuthStore()
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        // Inisialisasi kategori default jika belum ada
-        await initDefaultCategories(user.uid)
-      }
+    const unsub = onAuthStateChanged(auth, (user) => {
+      // Jangan menahan aplikasi di splash screen saat Firestore lambat atau gagal.
       setUser(user)
       setLoading(false)
+
+      if (user) {
+        // Inisialisasi kategori default berjalan setelah status login tersedia.
+        void initDefaultCategories(user.uid).catch((error: unknown) => {
+          console.error('Gagal menginisialisasi kategori default:', error)
+        })
+      }
     })
     return unsub
   }, [setUser, setLoading])

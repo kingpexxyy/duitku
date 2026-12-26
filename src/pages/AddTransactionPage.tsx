@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import { useCategories } from '@/hooks/useCategories'
@@ -8,9 +8,7 @@ import Toast from '@/components/Toast'
 import type { Transaction, TransactionType } from '@/types'
 import styles from './AddTransactionPage.module.css'
 
-interface LocationState {
-  editing?: Transaction
-}
+interface LocationState { editing?: Transaction }
 
 export default function AddTransactionPage() {
   const { user } = useAuthStore()
@@ -27,32 +25,23 @@ export default function AddTransactionPage() {
   const [toast, setToast] = useState('')
   const [error, setError] = useState('')
 
-  const { categories } = useCategories(user?.uid ?? null)
-  const filteredCats = categories.filter((c) => c.type === type)
+  const { categories } = useCategories()
+  const filteredCats = useMemo(() => categories.filter((c) => c.type === type), [categories, type])
 
-  // Reset category when type changes
+  useEffect(() => { if (!editing) setCategoryId('') }, [type, editing])
   useEffect(() => {
-    if (!editing) setCategoryId('')
-  }, [type, editing])
-
-  // Auto-select first category when list loads if none selected
-  useEffect(() => {
-    if (!categoryId && filteredCats.length > 0) {
-      setCategoryId(filteredCats[0].id)
-    }
+    if (!categoryId && filteredCats.length > 0) setCategoryId(filteredCats[0].id)
   }, [filteredCats, categoryId])
 
-  function formatAmountDisplay(val: string) {
-    const digits = val.replace(/\D/g, '')
-    if (!digits) return ''
-    return Number(digits).toLocaleString('id-ID')
-  }
+  const displayAmount = useMemo(() => {
+    const digits = amount.replace(/\D/g, '')
+    return digits ? Number(digits).toLocaleString('id-ID') : ''
+  }, [amount])
 
   async function handleSave() {
     const rawAmount = Number(amount.replace(/\D/g, ''))
     if (!rawAmount) { setError('Jumlah wajib diisi'); return }
     if (!categoryId) { setError('Pilih kategori'); return }
-
     const cat = categories.find((c) => c.id === categoryId)
     if (!cat) { setError('Kategori tidak ditemukan'); return }
 
@@ -60,25 +49,18 @@ export default function AddTransactionPage() {
     setError('')
     try {
       const payload = {
-        type,
-        amount: rawAmount,
-        categoryId,
+        type, amount: rawAmount, categoryId,
         categoryName: cat.name,
         date: date || todayStr(),
         note: note.trim() || undefined,
       }
-
       if (editing) {
         await updateTransaction(user!.uid, editing.id, payload)
         setToast('Transaksi diperbarui ✓')
       } else {
         await addTransaction(user!.uid, payload)
-        setToast('Transaksi tersimpan ✓')
-        // Reset form
-        setAmount('')
-        setNote('')
-        setDate(todayStr())
-        setCategoryId(filteredCats[0]?.id ?? '')
+        setToast('Tersimpan ✓')
+        setAmount(''); setNote(''); setDate(todayStr()); setCategoryId(filteredCats[0]?.id ?? '')
       }
     } catch {
       setError('Gagal menyimpan. Coba lagi.')
@@ -89,82 +71,93 @@ export default function AddTransactionPage() {
 
   return (
     <div className={styles.page}>
-      {/* Header */}
       <div className={styles.header}>
-        <button className={styles.back} onClick={() => navigate(-1)}>← Kembali</button>
+        <button className={styles.back} onClick={() => navigate(-1)} aria-label="Kembali">
+          <span className={styles.backIcon}>←</span>
+        </button>
         <h1 className={styles.title}>{editing ? 'Edit Transaksi' : 'Tambah Transaksi'}</h1>
       </div>
 
       <div className={styles.body}>
         {/* Jumlah */}
-        <label className={styles.label}>Jumlah</label>
-        <div className={styles.amountWrapper}>
-          <span className={styles.currency}>Rp</span>
-          <input
-            className={styles.amountInput}
-            type="text"
-            inputMode="numeric"
-            placeholder="0"
-            value={formatAmountDisplay(amount)}
-            onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
-            autoFocus={!editing}
-          />
+        <div className={styles.amountSection}>
+          <p className={styles.amountLabel}>Berapa jumlahnya?</p>
+          <div className={styles.amountWrapper}>
+            <span className={styles.currency}>Rp</span>
+            <input
+              className={styles.amountInput}
+              type="text"
+              inputMode="numeric"
+              placeholder="0"
+              value={displayAmount}
+              onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
+              autoFocus={!editing}
+            />
+          </div>
         </div>
 
         {/* Jenis */}
-        <label className={styles.label}>Jenis</label>
         <div className={styles.typeRow}>
           <button
             className={`${styles.typeBtn} ${type === 'pengeluaran' ? styles.expenseActive : ''}`}
             onClick={() => setType('pengeluaran')}
-          >Pengeluaran</button>
+          >
+            <span>↓</span> Pengeluaran
+          </button>
           <button
             className={`${styles.typeBtn} ${type === 'pemasukan' ? styles.incomeActive : ''}`}
             onClick={() => setType('pemasukan')}
-          >Pemasukan</button>
+          >
+            <span>↑</span> Pemasukan
+          </button>
         </div>
 
         {/* Kategori */}
-        <label className={styles.label}>Kategori</label>
-        <div className={styles.catGrid}>
-          {filteredCats.map((cat) => (
-            <button
-              key={cat.id}
-              className={`${styles.catBtn} ${categoryId === cat.id ? styles.catActive : ''}`}
-              onClick={() => setCategoryId(cat.id)}
-            >{cat.name}</button>
-          ))}
+        <div className={styles.fieldSection}>
+          <label className={styles.label}>Kategori</label>
+          <div className={styles.catGrid}>
+            {filteredCats.map((cat) => (
+              <button
+                key={cat.id}
+                className={`${styles.catBtn} ${categoryId === cat.id ? styles.catActive : ''}`}
+                onClick={() => setCategoryId(cat.id)}
+              >{cat.name}</button>
+            ))}
+          </div>
         </div>
 
-        {/* Tanggal */}
-        <label className={styles.label}>Tanggal</label>
-        <input
-          className={styles.input}
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          max={todayStr()}
-        />
+        {/* Tanggal & Catatan */}
+        <div className={styles.fieldSection}>
+          <label className={styles.label}>Tanggal</label>
+          <input
+            className={styles.input}
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            max={todayStr()}
+          />
+        </div>
 
-        {/* Catatan */}
-        <label className={styles.label}>Catatan <span className={styles.optional}>(opsional)</span></label>
-        <input
-          className={styles.input}
-          type="text"
-          placeholder="Contoh: makan siang bareng teman"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          maxLength={120}
-        />
+        <div className={styles.fieldSection}>
+          <label className={styles.label}>
+            Catatan <span className={styles.optional}>opsional</span>
+          </label>
+          <input
+            className={styles.input}
+            type="text"
+            placeholder="Contoh: makan siang bareng teman"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={120}
+          />
+        </div>
 
-        {error && <p className={styles.error}>{error}</p>}
+        {error && <div className={styles.error}>⚠ {error}</div>}
 
-        <button
-          className={styles.saveBtn}
-          onClick={handleSave}
-          disabled={saving}
-        >
-          {saving ? 'Menyimpan…' : editing ? 'Simpan Perubahan' : 'Simpan'}
+        <button className={styles.saveBtn} onClick={handleSave} disabled={saving}>
+          {saving
+            ? <span className={styles.spinner} />
+            : editing ? 'Simpan Perubahan' : 'Simpan Transaksi'}
         </button>
       </div>
 

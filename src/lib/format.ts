@@ -1,18 +1,22 @@
+// Cache formatter — Intl.NumberFormat construction is expensive
+const rupiahFmt = new Intl.NumberFormat('id-ID', {
+  style: 'currency',
+  currency: 'IDR',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+})
+
 /**
  * Format angka menjadi format Rupiah Indonesia.
  * Contoh: 1500000 → "Rp 1.500.000"
  */
 export function formatRupiah(amount: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount)
+  return rupiahFmt.format(amount)
 }
 
 /**
  * Format tanggal 'YYYY-MM-DD' ke format lokal Indonesia.
+ * Parse manual untuk menghindari interpretasi UTC oleh new Date(string).
  * Contoh: "2024-12-26" → "26 Des 2024"
  */
 export function formatTanggal(dateStr: string): string {

@@ -8,7 +8,7 @@ import styles from './SettingsPage.module.css'
 
 export default function SettingsPage() {
   const { user } = useAuthStore()
-  const { categories } = useCategories(user?.uid ?? null)
+  const { categories } = useCategories()
   const [toast, setToast] = useState('')
   const [editingCat, setEditingCat] = useState<Category | null>(null)
   const [editName, setEditName] = useState('')
@@ -20,24 +20,37 @@ export default function SettingsPage() {
   const incomeCategories = categories.filter((c) => c.type === 'pemasukan')
   const expenseCategories = categories.filter((c) => c.type === 'pengeluaran')
 
+  // ── fix: try/catch pada semua operasi kategori ────────────────────────
   async function handleUpdateCat() {
     if (!editingCat || !editName.trim()) return
-    await updateCategory(user!.uid, editingCat.id, editName.trim())
-    setEditingCat(null)
-    setToast('Kategori diperbarui')
+    try {
+      await updateCategory(user!.uid, editingCat.id, editName.trim())
+      setEditingCat(null)
+      setToast('Kategori diperbarui')
+    } catch {
+      setToast('Gagal memperbarui kategori')
+    }
   }
 
   async function handleDeleteCat(cat: Category) {
-    await deleteCategory(user!.uid, cat.id)
-    setToast('Kategori dihapus')
+    try {
+      await deleteCategory(user!.uid, cat.id)
+      setToast('Kategori dihapus')
+    } catch {
+      setToast('Gagal menghapus kategori')
+    }
   }
 
   async function handleAddCat() {
     if (!addName.trim()) return
-    await addCategory(user!.uid, addName.trim(), addType)
-    setAddName('')
-    setShowAdd(false)
-    setToast('Kategori ditambahkan')
+    try {
+      await addCategory(user!.uid, addName.trim(), addType)
+      setAddName('')
+      setShowAdd(false)
+      setToast('Kategori ditambahkan')
+    } catch {
+      setToast('Gagal menambahkan kategori')
+    }
   }
 
   return (
@@ -76,7 +89,7 @@ export default function SettingsPage() {
           />
         ))}
 
-        <p className={styles.catTypeLabel} style={{ marginTop: 12 }}>Pengeluaran</p>
+        <p className={styles.catTypeLabel}>Pengeluaran</p>
         {expenseCategories.map((cat) => (
           <CategoryRow
             key={cat.id}
@@ -94,7 +107,7 @@ export default function SettingsPage() {
         </button>
       </div>
 
-      {/* Edit category modal */}
+      {/* Edit modal */}
       {editingCat && (
         <div className={styles.overlay} onClick={() => setEditingCat(null)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
@@ -104,6 +117,7 @@ export default function SettingsPage() {
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
               autoFocus
+              onKeyDown={(e) => e.key === 'Enter' && handleUpdateCat()}
             />
             <div className={styles.modalBtns}>
               <button className={styles.cancelBtn} onClick={() => setEditingCat(null)}>Batal</button>
@@ -113,7 +127,7 @@ export default function SettingsPage() {
         </div>
       )}
 
-      {/* Add category modal */}
+      {/* Add modal */}
       {showAdd && (
         <div className={styles.overlay} onClick={() => setShowAdd(false)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
@@ -134,6 +148,7 @@ export default function SettingsPage() {
               value={addName}
               onChange={(e) => setAddName(e.target.value)}
               autoFocus
+              onKeyDown={(e) => e.key === 'Enter' && handleAddCat()}
             />
             <div className={styles.modalBtns}>
               <button className={styles.cancelBtn} onClick={() => setShowAdd(false)}>Batal</button>
@@ -162,21 +177,15 @@ export default function SettingsPage() {
   )
 }
 
-function CategoryRow({
-  cat,
-  onEdit,
-  onDelete,
-}: {
-  cat: Category
-  onEdit: () => void
-  onDelete: () => void
+function CategoryRow({ cat, onEdit, onDelete }: {
+  cat: Category; onEdit: () => void; onDelete: () => void
 }) {
   return (
     <div className={styles.catRow}>
       <span className={styles.catName}>{cat.name}</span>
       <div className={styles.catActions}>
-        <button className={styles.iconBtn} onClick={onEdit}>✏️</button>
-        <button className={styles.iconBtn} onClick={onDelete}>🗑</button>
+        <button className={styles.iconBtn} onClick={onEdit} aria-label="Edit">✏️</button>
+        <button className={styles.iconBtn} onClick={onDelete} aria-label="Hapus">🗑</button>
       </div>
     </div>
   )

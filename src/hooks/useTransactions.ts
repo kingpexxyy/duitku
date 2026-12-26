@@ -1,70 +1,31 @@
-import { useEffect, useState } from 'react'
 import {
-  collection,
-  query,
-  orderBy,
-  onSnapshot,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  serverTimestamp,
-  Timestamp,
+  collection, addDoc, updateDoc, deleteDoc,
+  doc, serverTimestamp,
 } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { useSyncStore } from '@/store/syncStore'
+import { useDataStore } from '@/store/dataStore'
 import { todayStr } from '@/lib/format'
 import type { Transaction } from '@/types'
 
-function txRef(userId: string) {
-  return collection(db, 'users', userId, 'transactions')
+// ─── Convenience selectors ────────────────────────────────────────────────────
+export function useTransactions() {
+  return {
+    transactions: useDataStore((s) => s.transactions),
+    loading: useDataStore((s) => s.txLoading),
+  }
 }
 
-export function useTransactions(userId: string | null) {
-  const [transactions, setTransactions] = useState<Transaction[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    if (!userId) { setTransactions([]); setLoading(false); return }
-    const q = query(txRef(userId), orderBy('date', 'desc'), orderBy('createdAt', 'desc'))
-    const unsub = onSnapshot(
-      q,
-      (snap) => {
-        const txs = snap.docs.map((d) => {
-          const data = d.data()
-          return {
-            id: d.id,
-            ...data,
-            // createdAt/updatedAt bisa berupa Timestamp atau number
-            createdAt: data.createdAt instanceof Timestamp
-              ? data.createdAt.toMillis()
-              : data.createdAt ?? Date.now(),
-            updatedAt: data.updatedAt instanceof Timestamp
-              ? data.updatedAt.toMillis()
-              : data.updatedAt ?? Date.now(),
-          } as Transaction
-        })
-        setTransactions(txs)
-        setLoading(false)
-      },
-      () => setLoading(false)
-    )
-    return unsub
-  }, [userId])
-
-  return { transactions, loading }
-}
-
+// ─── CRUD ─────────────────────────────────────────────────────────────────────
 export type NewTransaction = Omit<Transaction, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'synced'>
 
 export async function addTransaction(userId: string, data: NewTransaction) {
   const { setStatus, markSaved } = useSyncStore.getState()
   setStatus('menyimpan')
   try {
-    const date = data.date || todayStr()
-    await addDoc(txRef(userId), {
+    await addDoc(collection(db, 'users', userId, 'transactions'), {
       ...data,
-      date,
+      date: data.date || todayStr(),
       userId,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -79,7 +40,7 @@ export async function addTransaction(userId: string, data: NewTransaction) {
 export async function updateTransaction(
   userId: string,
   id: string,
-  data: Partial<NewTransaction>
+  data: Partial<NewTransaction>,
 ) {
   const { setStatus, markSaved } = useSyncStore.getState()
   setStatus('menyimpan')
@@ -107,11 +68,11 @@ export async function deleteTransaction(userId: string, id: string) {
   }
 }
 
-/** Hitung ringkasan bulan tertentu dari daftar transaksi lokal */
+// ─── Computation ──────────────────────────────────────────────────────────────
 export function computeMonthSummary(
   transactions: Transaction[],
   year: number,
-  month: number // 1-12
+  month: number, // 1-12
 ) {
   const prefix = `${year}-${String(month).padStart(2, '0')}`
   const filtered = transactions.filter((t) => t.date.startsWith(prefix))
@@ -121,26 +82,18 @@ export function computeMonthSummary(
   const catMap: Record<string, { name: string; total: number }> = {}
 
   for (const t of filtered) {
-    if (t.type === 'pemasukan') totalIncome += t.amount
-    else {
+    if (t.type === 'pemasukan') {
+      totalIncome += t.amount
+    } else {
       totalExpense += t.amount
       if (!catMap[t.categoryId]) catMap[t.categoryId] = { name: t.categoryName, total: 0 }
       catMap[t.categoryId].total += t.amount
     }
   }
 
-  const byCategory = Object.entries(catMap).map(([categoryId, v]) => ({
-    categoryId,
-    categoryName: v.name,
-    total: v.total,
-  })).sort((a, b) => b.total - a.total)
+  const byCategory = Object.entries(catMap)
+    .map(([categoryId, v]) => ({ categoryId, categoryName: v.name, total: v.total }))
+    .sort((a, b) => b.total - a.total)
 
-  return {
-    year,
-    month,
-    totalIncome,
-    totalExpense,
-    balance: totalIncome - totalExpense,
-    byCategory,
-  }
+  return { year, month, totalIncome, totalExpense, balance: totalIncome - totalExpense, byCategory }
 }

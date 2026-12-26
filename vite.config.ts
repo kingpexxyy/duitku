@@ -5,8 +5,26 @@ import path from 'path'
 
 export default defineConfig({
   resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
+    alias: { '@': path.resolve(__dirname, './src') },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Firebase SDK — cache terpisah, jarang berubah
+          'vendor-firebase': [
+            'firebase/app',
+            'firebase/auth',
+            'firebase/firestore',
+          ],
+          // React ecosystem
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          // Recharts — hanya dibutuhkan di SummaryPage
+          'vendor-recharts': ['recharts'],
+          // State management
+          'vendor-zustand': ['zustand'],
+        },
+      },
     },
   },
   plugins: [
@@ -18,7 +36,7 @@ export default defineConfig({
         name: 'Duitku – Catatan Keuangan',
         short_name: 'Duitku',
         description: 'Catat pemasukan dan pengeluaran pribadi dengan mudah',
-        theme_color: '#1a7f5a',
+        theme_color: '#16a06a',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',
@@ -26,18 +44,8 @@ export default defineConfig({
         scope: '/',
         lang: 'id',
         icons: [
-          {
-            src: 'icon-192.png',
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'any maskable',
-          },
-          {
-            src: 'icon-512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any maskable',
-          },
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
         shortcuts: [
           {
@@ -57,7 +65,7 @@ export default defineConfig({
             handler: 'NetworkFirst',
             options: {
               cacheName: 'firestore-cache',
-              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 },
+              expiration: { maxEntries: 50, maxAgeSeconds: 86400 },
             },
           },
         ],
