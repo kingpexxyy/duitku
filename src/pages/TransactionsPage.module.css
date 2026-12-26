@@ -1,0 +1,108 @@
+.page {
+  max-width: 600px;
+  margin: 0 auto;
+  padding-bottom: 24px;
+}
+
+.header {
+  padding: 56px 20px 12px;
+  background: #fff;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #111827;
+  margin: 0;
+}
+
+.group {
+  padding: 0 16px;
+  margin-top: 16px;
+}
+
+.dateLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 0 8px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 0 16px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+}
+
+.empty {
+  text-align: center;
+  color: #9ca3af;
+  padding: 60px 20px;
+  font-size: 15px;
+}
+
+/* Delete confirm */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+}
+
+.dialog {
+  background: #fff;
+  border-radius: 20px;
+  padding: 24px 20px;
+  width: calc(100% - 32px);
+  max-width: 400px;
+}
+
+.dialogTitle {
+  font-size: 17px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 6px;
+}
+
+.dialogMsg {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0 0 20px;
+}
+
+.dialogBtns {
+  display: flex;
+  gap: 10px;
+}
+
+.cancelBtn {
+  flex: 1;
+  padding: 14px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+}
+
+.deleteBtn {
+  flex: 1;
+  padding: 14px;
+  background: #dc2626;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+}

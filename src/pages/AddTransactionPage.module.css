@@ -1,0 +1,188 @@
+.page {
+  max-width: 600px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  background: #f9fafb;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 56px 20px 16px;
+  background: #fff;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.back {
+  background: none;
+  border: none;
+  font-size: 15px;
+  color: #1a7f5a;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+.body {
+  padding: 20px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin-top: 10px;
+}
+
+.optional {
+  font-weight: 400;
+  color: #9ca3af;
+}
+
+/* Amount */
+.amountWrapper {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.currency {
+  padding: 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #374151;
+  border-right: 1.5px solid #e5e7eb;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  background: #f9fafb;
+}
+
+.amountInput {
+  flex: 1;
+  padding: 14px 12px;
+  font-size: 24px;
+  font-weight: 800;
+  border: none;
+  outline: none;
+  color: #111827;
+  background: transparent;
+}
+
+/* Type toggle */
+.typeRow {
+  display: flex;
+  gap: 10px;
+}
+
+.typeBtn {
+  flex: 1;
+  padding: 12px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.typeBtn.expenseActive {
+  background: #fef2f2;
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.typeBtn.incomeActive {
+  background: #f0fdf4;
+  border-color: #1a7f5a;
+  color: #1a7f5a;
+}
+
+/* Category chips */
+.catGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.catBtn {
+  padding: 9px 16px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 24px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.catBtn.catActive {
+  background: #1a7f5a;
+  border-color: #1a7f5a;
+  color: #fff;
+}
+
+/* Input */
+.input {
+  padding: 14px 16px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 12px;
+  font-size: 16px;
+  outline: none;
+  background: #fff;
+  color: #111827;
+  transition: border-color 0.15s;
+}
+
+.input:focus {
+  border-color: #1a7f5a;
+}
+
+.error {
+  color: #dc2626;
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+
+.saveBtn {
+  margin-top: 16px;
+  padding: 16px;
+  background: #1a7f5a;
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.saveBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.saveBtn:not(:disabled):active {
+  background: #15694a;
+}

@@ -1,0 +1,41 @@
+import { useEffect } from 'react'
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut as firebaseSignOut,
+  updateProfile,
+} from 'firebase/auth'
+import { auth } from '@/lib/firebase'
+import { useAuthStore } from '@/store/authStore'
+import { initDefaultCategories } from './useCategories'
+
+export function useAuthInit() {
+  const { setUser, setLoading } = useAuthStore()
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        // Inisialisasi kategori default jika belum ada
+        await initDefaultCategories(user.uid)
+      }
+      setUser(user)
+      setLoading(false)
+    })
+    return unsub
+  }, [setUser, setLoading])
+}
+
+export async function signIn(email: string, password: string) {
+  return signInWithEmailAndPassword(auth, email, password)
+}
+
+export async function signUp(email: string, password: string, name: string) {
+  const cred = await createUserWithEmailAndPassword(auth, email, password)
+  await updateProfile(cred.user, { displayName: name })
+  return cred
+}
+
+export async function signOut() {
+  return firebaseSignOut(auth)
+}

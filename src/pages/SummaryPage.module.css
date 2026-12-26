@@ -1,0 +1,169 @@
+.page {
+  max-width: 600px;
+  margin: 0 auto;
+  padding-bottom: 24px;
+}
+
+.header {
+  padding: 56px 20px 12px;
+  background: #fff;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #111827;
+  margin: 0;
+}
+
+.monthPicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 16px 20px;
+  background: #fff;
+  margin-bottom: 2px;
+}
+
+.arrow {
+  background: #f3f4f6;
+  border: none;
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #374151;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.monthLabel {
+  font-size: 17px;
+  font-weight: 700;
+  color: #111827;
+  min-width: 160px;
+  text-align: center;
+}
+
+.cards {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px 0;
+}
+
+.card {
+  flex: 1;
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.incomeCard {
+  background: #f0fdf4;
+}
+
+.expenseCard {
+  background: #fef2f2;
+}
+
+.cardLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  margin: 0 0 4px;
+}
+
+.cardAmount {
+  font-size: 17px;
+  font-weight: 800;
+  margin: 0;
+  color: #111827;
+}
+
+.netCard {
+  margin: 10px 16px 0;
+  background: #fff;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+}
+
+.netLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.netAmount {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.section {
+  background: #fff;
+  margin: 12px 16px 0;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+}
+
+.sectionTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 14px;
+}
+
+.catList {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.catRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.catDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.catName {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.catAmount {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.catPct {
+  font-size: 12px;
+  color: #9ca3af;
+  min-width: 32px;
+  text-align: right;
+}
+
+.empty {
+  text-align: center;
+  color: #9ca3af;
+  padding: 40px 20px;
+  font-size: 15px;
+}

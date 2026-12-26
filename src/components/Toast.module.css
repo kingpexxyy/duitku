@@ -1,0 +1,26 @@
+.toast {
+  position: fixed;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+  background: #111827;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 999;
+  white-space: nowrap;
+  transition: opacity 0.3s, transform 0.3s;
+  opacity: 1;
+}
+
+.in {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.out {
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px);
+}

@@ -1,0 +1,146 @@
+.page {
+  padding: 0 0 24px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 56px 20px 12px;
+  background: #fff;
+}
+
+.greeting {
+  font-size: 17px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 2px;
+}
+
+/* Balance card */
+.balanceCard {
+  margin: 0 16px 16px;
+  background: linear-gradient(135deg, #1a7f5a, #22a373);
+  border-radius: 20px;
+  padding: 24px 20px 20px;
+  color: #fff;
+}
+
+.balanceLabel {
+  font-size: 13px;
+  opacity: 0.85;
+  margin: 0 0 4px;
+  font-weight: 500;
+}
+
+.balanceAmount {
+  font-size: 32px;
+  font-weight: 800;
+  margin: 0 0 14px;
+  letter-spacing: -0.5px;
+}
+
+.monthBadge {
+  display: inline-block;
+  background: rgba(255,255,255,0.18);
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.incomeExpense {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.ieLabel {
+  font-size: 12px;
+  opacity: 0.75;
+  margin: 0 0 2px;
+}
+
+.incomeAmt {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.expenseAmt {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+  opacity: 0.9;
+}
+
+.divider {
+  width: 1px;
+  height: 36px;
+  background: rgba(255,255,255,0.3);
+}
+
+/* Add button */
+.addBtn {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 0 16px 20px;
+  padding: 16px;
+  background: #1a7f5a;
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.addBtn:active {
+  background: #15694a;
+}
+
+/* Section */
+.section {
+  background: #fff;
+  margin: 0 16px;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.sectionTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+.seeAll {
+  background: none;
+  border: none;
+  color: #1a7f5a;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.empty {
+  color: #9ca3af;
+  font-size: 14px;
+  text-align: center;
+  padding: 20px 0 8px;
+  margin: 0;
+}
