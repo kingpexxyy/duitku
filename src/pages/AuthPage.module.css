@@ -112,3 +112,21 @@
 .btn:not(:disabled):active {
   background: #15694a;
 }
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #374151;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #1a7f5a;
+  cursor: pointer;
+  flex-shrink: 0;
+}

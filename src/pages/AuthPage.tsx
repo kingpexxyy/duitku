@@ -7,6 +7,7 @@ export default function AuthPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [rememberMe, setRememberMe] = useState(true)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -16,7 +17,7 @@ export default function AuthPage() {
     setLoading(true)
     try {
       if (mode === 'masuk') {
-        await signIn(email, password)
+        await signIn(email, password, rememberMe)
       } else {
         if (!name.trim()) { setError('Nama wajib diisi'); setLoading(false); return }
         await signUp(email, password, name.trim())
@@ -84,6 +85,18 @@ export default function AuthPage() {
             required
             autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'}
           />
+
+          {mode === 'masuk' && (
+            <label className={styles.checkboxLabel}>
+              <input
+                type="checkbox"
+                className={styles.checkbox}
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+              />
+              Ingat saya
+            </label>
+          )}
 
           {error && <p className={styles.error}>{error}</p>}
 

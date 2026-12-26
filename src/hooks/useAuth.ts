@@ -5,6 +5,9 @@ import {
   createUserWithEmailAndPassword,
   signOut as firebaseSignOut,
   updateProfile,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  setPersistence,
 } from 'firebase/auth'
 import { auth } from '@/lib/firebase'
 import { useAuthStore } from '@/store/authStore'
@@ -26,7 +29,8 @@ export function useAuthInit() {
   }, [setUser, setLoading])
 }
 
-export async function signIn(email: string, password: string) {
+export async function signIn(email: string, password: string, rememberMe: boolean) {
+  await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence)
   return signInWithEmailAndPassword(auth, email, password)
 }
 
