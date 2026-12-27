@@ -52,7 +52,7 @@ export default function AddTransactionPage() {
         type, amount: rawAmount, categoryId,
         categoryName: cat.name,
         date: date || todayStr(),
-        note: note.trim() || undefined,
+        ...(note.trim() ? { note: note.trim() } : {}),
       }
       if (editing) {
         await updateTransaction(user!.uid, editing.id, payload)
